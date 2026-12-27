@@ -64,6 +64,10 @@ Stand: nach Requirements-Workshop (Fragen A1–F21 + Nachträge). Alle Angaben b
 - **GIFs**: GIF-Panel mit Online-Provider (z. B. Tenor) hinter explizitem Opt-in-Toggle **plus** lokalem GIF-Ordner. INTERNET-Permission nur für den GIF-Modus.
 - **Kontextbasierte Wortauswahl**: Vorschläge/Next-Word-Prediction KI-basiert aus dem bisherigen Text im Feld (lokal via TFLite, konsistent mit A2/A4).
 
+## Umsetzungsnotizen
+
+- **Cloud-Sync**: eigener Branch/PR (`cloud/` – Worker + D1 + R2 + wrangler.toml). Abweichung zu B7: Häufigkeits-Merge erfolgt **clientseitig**, da der Server bei E2E-Verschlüsselung (B8) nur Chiffrat sieht.
+
 ## Offene Risikohinweise
 
 - **A1 Textkontext** verarbeitet potenziell hochsensible Inhalte (Nachrichten, Passwörter). Zulässig nur in Kombination mit B8 (E2E) + D12 (pseudonym) + D13 (Opt-in). Ohne diese Schutzmaßnahmen wird Textkontext nicht umgesetzt.
