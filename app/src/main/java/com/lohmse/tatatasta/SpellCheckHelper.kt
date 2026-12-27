@@ -51,8 +51,6 @@ class SpellCheckHelper(context: Context) {
             val session = try {
                 @Suppress("DEPRECATION")
                 tsm.newSpellCheckerSession(Bundle(), locale, object : SpellCheckerSession.SpellCheckerSessionListener {
-                    override fun onServiceConnected() = Unit
-                    override fun onServiceDisconnected() = Unit
                     override fun onGetSuggestions(results: Array<SuggestionsInfo>) {
                         for (info in results) {
                             for (i in 0 until info.suggestionsCount) collected.add(info.getSuggestionAt(i))
