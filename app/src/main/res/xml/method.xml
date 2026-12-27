@@ -4,6 +4,6 @@
     android:supportsSwitchingToNextInputMethod="true">
     <subtype
         android:label="@string/keyboard_label"
-        android:locale="de_DE"
+        android:imeSubtypeLocale="de_DE"
         android:icon="@drawable/ic_launcher" />
 </input-method>
