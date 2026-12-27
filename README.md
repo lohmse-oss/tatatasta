@@ -33,11 +33,20 @@ adb push mein.gif /sdcard/Android/data/com.lohmse.tatatasta/files/gifs/
 
 ## Build
 
-Projekt in Android Studio öffnen und „Run" ausführen, oder im Terminal:
+Projekt in Android Studio öffnen und „Run" ausführen, oder lokal im Terminal:
 
 ```bash
-./gradlew assembleDebug
+gradle assembleDebug
 ```
+
+**Ohne PC:** Nach jedem Push baut die GitHub-Action (`.github/workflows/build-apk.yml`) automatisch ein Debug-APK. Download: Repo → **Actions** → laufender Workflow → **Artifacts** → `tatatasta-debug-apk`.
+
+## Installation auf dem Tablet
+
+1. APK aus den Actions-Artefakten laden (Zip entpacken).
+2. Auf dem Tablet „Installation aus unbekannten Quellen" für den Browser/Dateimanager erlauben.
+3. APK installieren.
+4. Android-Einstellungen → System → Sprachen & Eingabe → Virtuelle Tastatur → **Tatatasta** aktivieren und auswählen.
 
 ## Tastatur aktivieren
 
