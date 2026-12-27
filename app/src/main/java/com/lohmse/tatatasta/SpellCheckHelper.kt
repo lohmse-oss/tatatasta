@@ -7,7 +7,9 @@ import android.view.textservice.SpellCheckerSession
 import android.view.textservice.SuggestionsInfo
 import android.view.textservice.TextInfo
 import android.view.textservice.TextServicesManager
+import android.view.textservice.TextServicesSessionListener
 import java.util.Locale
+import java.util.concurrent.Executor
 
 class SpellCheckHelper(context: Context) {
 
@@ -15,6 +17,11 @@ class SpellCheckHelper(context: Context) {
         context.getSystemService(Context.TEXT_SERVICES_MANAGER_SERVICE) as? TextServicesManager
     private val sessions = HashMap<Locale, SpellCheckerSession?>()
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val directExecutor = Executor { command -> command.run() }
+    private val sessionListener = object : TextServicesSessionListener {
+        override fun onServiceConnected() = Unit
+        override fun onServiceDisconnected() = Unit
+    }
     private var requestCounter = 0
 
     fun suggestions(word: String, locales: List<Locale>, callback: (List<String>) -> Unit) {
@@ -27,7 +34,7 @@ class SpellCheckHelper(context: Context) {
         }
         for (locale in locales) {
             val session = sessions.getOrPut(locale) {
-                textServicesManager?.newSpellCheckerSession(null, locale, null)
+                textServicesManager?.newSpellCheckerSession(null, directExecutor, locale, sessionListener)
             }
             if (session == null) {
                 if (--pending == 0) deliver(requestId, collected, callback)
