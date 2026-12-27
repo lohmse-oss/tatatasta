@@ -48,10 +48,8 @@ class SpellCheckHelper(context: Context) {
 
         for (locale in locales) {
             val session = try {
-                val params = SpellCheckerSession.SpellCheckerSessionParams.Builder()
-                    .setLocale(locale)
-                    .build()
-                tsm.newSpellCheckerSession(params, directExecutor, locale, object : SpellCheckerSession.SpellCheckerSessionListener {
+                @Suppress("DEPRECATION")
+                tsm.newSpellCheckerSession(Bundle(), locale, object : SpellCheckerSession.SpellCheckerSessionListener {
                     override fun onServiceConnected() = Unit
                     override fun onServiceDisconnected() = Unit
                     override fun onGetSuggestions(results: Array<SuggestionsInfo>) {
@@ -75,7 +73,7 @@ class SpellCheckHelper(context: Context) {
                         }
                         if (pending.decrementAndGet() == 0) deliver()
                     }
-                })
+                }, false)
             } catch (e: Exception) {
                 null
             }
