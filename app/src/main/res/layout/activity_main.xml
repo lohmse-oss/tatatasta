@@ -25,5 +25,31 @@
         android:id="@+id/btnOpenKeyboardSettings"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/open_keyboard_settings" />
+        android:text="@string/open_keyboard_settings"
+        android:layout_marginBottom="24dp" />
+
+    <CheckBox
+        android:id="@+id/cbGifSearch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/gif_search_enabled" />
+
+    <CheckBox
+        android:id="@+id/cbAutoCapitalize"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/auto_capitalize" />
+
+    <EditText
+        android:id="@+id/etTenorKey"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/tenor_api_key"
+        android:inputType="text" />
+
+    <Button
+        android:id="@+id/btnSaveSettings"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/save" />
 </LinearLayout>

@@ -4,4 +4,11 @@
     <string name="instructions">Tatatasta ist eine eigene Android-Tastatur. Aktiviere sie in den System-Einstellungen unter „Sprachen &amp; Eingabe → Virtuelle Tastatur“ und wähle sie als aktive Tastatur aus.</string>
     <string name="open_keyboard_settings">Tastatur-Einstellungen öffnen</string>
     <string name="keyboard_label">Deutsch (QWERTZ)</string>
+    <string name="gif_search_hint">GIF suchen…</string>
+    <string name="search">Suchen</string>
+    <string name="back">Zurück</string>
+    <string name="gif_search_enabled">GIF-Online-Suche aktivieren (Tenor)</string>
+    <string name="tenor_api_key">Tenor API-Key</string>
+    <string name="save">Speichern</string>
+    <string name="auto_capitalize">Auto-Großschreibung nach Leerzeichen (DE)</string>
 </resources>
