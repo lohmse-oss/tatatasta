@@ -3,4 +3,5 @@
     <string name="app_name">Tatatasta</string>
     <string name="instructions">Tatatasta ist eine eigene Android-Tastatur. Aktiviere sie in den System-Einstellungen unter „Sprachen &amp; Eingabe → Virtuelle Tastatur“ und wähle sie als aktive Tastatur aus.</string>
     <string name="open_keyboard_settings">Tastatur-Einstellungen öffnen</string>
+    <string name="keyboard_label">Deutsch (QWERTZ)</string>
 </resources>
