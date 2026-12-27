@@ -4,8 +4,8 @@ import android.content.Context
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.textservice.SentenceSuggestionsInfo
 import android.view.textservice.SpellCheckerSession
-import android.view.textservice.SuggestionsInfo
 import android.view.textservice.TextInfo
 import android.view.textservice.TextServicesManager
 import java.util.Collections
@@ -48,9 +48,12 @@ class SpellCheckHelper(context: Context) {
                 tsm.newSpellCheckerSession(Bundle(), locale, object : SpellCheckerSession.SpellCheckerSessionListener {
                     override fun onServiceConnected() = Unit
                     override fun onServiceDisconnected() = Unit
-                    override fun onGetSuggestions(results: Array<SuggestionsInfo>) {
-                        for (info in results) {
-                            for (i in 0 until info.suggestionsCount) collected.add(info.getSuggestionAt(i))
+                    override fun onGetSentenceSuggestions(results: Array<SentenceSuggestionsInfo>) {
+                        for (sentenceInfo in results) {
+                            for (i in 0 until sentenceInfo.suggestionsInfoCount) {
+                                val info = sentenceInfo.getSuggestionsInfoAt(i)
+                                for (j in 0 until info.suggestionsCount) collected.add(info.getSuggestionAt(j))
+                            }
                         }
                         if (pending.decrementAndGet() == 0) deliver()
                     }
