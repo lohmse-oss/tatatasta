@@ -1,7 +1,7 @@
 package com.lohmse.tatatasta
 
 import android.content.Context
-import android.os.Bundle
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.textservice.SentenceSuggestionsInfo
@@ -11,6 +11,7 @@ import android.view.textservice.TextInfo
 import android.view.textservice.TextServicesManager
 import java.util.Collections
 import java.util.Locale
+import java.util.concurrent.Executor
 import java.util.concurrent.atomic.AtomicInteger
 
 class SpellCheckHelper(context: Context) {
@@ -18,12 +19,13 @@ class SpellCheckHelper(context: Context) {
     private val textServicesManager: TextServicesManager? =
         context.getSystemService(Context.TEXT_SERVICES_MANAGER_SERVICE) as? TextServicesManager
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val directExecutor = Executor { command -> command.run() }
     private var requestCounter = 0
 
     fun suggestions(word: String, locales: List<Locale>, callback: (List<String>) -> Unit) {
         val requestId = ++requestCounter
         val tsm = textServicesManager
-        if (tsm == null || locales.isEmpty()) {
+        if (tsm == null || locales.isEmpty() || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             callback(emptyList())
             return
         }
@@ -46,8 +48,10 @@ class SpellCheckHelper(context: Context) {
 
         for (locale in locales) {
             val session = try {
-                @Suppress("DEPRECATION")
-                tsm.newSpellCheckerSession(Bundle(), locale, object : SpellCheckerSession.SpellCheckerSessionListener {
+                val params = SpellCheckerSession.SpellCheckerSessionParams.Builder()
+                    .setLocale(locale)
+                    .build()
+                tsm.newSpellCheckerSession(params, directExecutor, locale, object : SpellCheckerSession.SpellCheckerSessionListener {
                     override fun onServiceConnected() = Unit
                     override fun onServiceDisconnected() = Unit
                     override fun onGetSuggestions(results: Array<SuggestionsInfo>) {
@@ -58,9 +62,15 @@ class SpellCheckHelper(context: Context) {
                     }
                     override fun onGetSentenceSuggestions(results: Array<SentenceSuggestionsInfo>) {
                         for (sentenceInfo in results) {
-                            for (i in 0 until sentenceInfo.suggestionsInfoCount) {
-                                val info = sentenceInfo.getSuggestionsInfoAt(i)
+                            var i = 0
+                            while (true) {
+                                val info = try {
+                                    sentenceInfo.getSuggestionsInfoAt(i)
+                                } catch (e: Exception) {
+                                    null
+                                } ?: break
                                 for (j in 0 until info.suggestionsCount) collected.add(info.getSuggestionAt(j))
+                                i++
                             }
                         }
                         if (pending.decrementAndGet() == 0) deliver()
@@ -75,7 +85,8 @@ class SpellCheckHelper(context: Context) {
             }
             sessions.add(session)
             try {
-                session.getSentenceSuggestions(arrayOf(TextInfo(word)), SUGGESTIONS_LIMIT)
+                @Suppress("DEPRECATION")
+                session.getSuggestions(TextInfo(word), SUGGESTIONS_LIMIT)
             } catch (e: Exception) {
                 try {
                     session.close()
