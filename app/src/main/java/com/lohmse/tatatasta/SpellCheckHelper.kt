@@ -1,76 +1,82 @@
 package com.lohmse.tatatasta
 
 import android.content.Context
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.textservice.SpellCheckerSession
 import android.view.textservice.SuggestionsInfo
 import android.view.textservice.TextInfo
 import android.view.textservice.TextServicesManager
-import android.view.textservice.TextServicesSessionListener
+import java.util.Collections
 import java.util.Locale
-import java.util.concurrent.Executor
+import java.util.concurrent.atomic.AtomicInteger
 
 class SpellCheckHelper(context: Context) {
 
     private val textServicesManager: TextServicesManager? =
         context.getSystemService(Context.TEXT_SERVICES_MANAGER_SERVICE) as? TextServicesManager
-    private val sessions = HashMap<Locale, SpellCheckerSession?>()
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val directExecutor = Executor { command -> command.run() }
-    private val sessionListener = object : TextServicesSessionListener {
-        override fun onServiceConnected() = Unit
-        override fun onServiceDisconnected() = Unit
-    }
     private var requestCounter = 0
 
     fun suggestions(word: String, locales: List<Locale>, callback: (List<String>) -> Unit) {
         val requestId = ++requestCounter
-        val collected = ArrayList<String>()
-        var pending = locales.size
-        if (pending == 0) {
+        val tsm = textServicesManager
+        if (tsm == null || locales.isEmpty()) {
             callback(emptyList())
             return
         }
+        val collected = Collections.synchronizedList(ArrayList<String>())
+        val pending = AtomicInteger(locales.size)
+        val sessions = Collections.synchronizedList(ArrayList<SpellCheckerSession>())
+
+        fun deliver() {
+            mainHandler.post {
+                sessions.forEach {
+                    try {
+                        it.close()
+                    } catch (e: Exception) {
+                        // Session bereits getrennt
+                    }
+                }
+                if (requestId == requestCounter) callback(collected.distinct())
+            }
+        }
+
         for (locale in locales) {
-            val session = sessions.getOrPut(locale) {
-                textServicesManager?.newSpellCheckerSession(null, directExecutor, locale, sessionListener)
-            }
-            if (session == null) {
-                if (--pending == 0) deliver(requestId, collected, callback)
-                continue
-            }
-            try {
-                session.getSuggestions(TextInfo(word), object : SpellCheckerSession.SuggestionsListener {
-                    override fun onGetSuggestions(suggestionsInfos: Array<SuggestionsInfo>) {
-                        for (info in suggestionsInfos) {
-                            for (i in 0 until info.suggestionsCount) {
-                                collected.add(info.getSuggestionAt(i))
-                            }
+            val session = try {
+                tsm.newSpellCheckerSession(Bundle(), locale, object : SpellCheckerSession.SpellCheckerSessionListener {
+                    override fun onServiceConnected() = Unit
+                    override fun onServiceDisconnected() = Unit
+                    override fun onGetSuggestions(results: Array<SuggestionsInfo>) {
+                        for (info in results) {
+                            for (i in 0 until info.suggestionsCount) collected.add(info.getSuggestionAt(i))
                         }
-                        if (--pending == 0) deliver(requestId, collected, callback)
+                        if (pending.decrementAndGet() == 0) deliver()
                     }
                 })
             } catch (e: Exception) {
-                if (--pending == 0) deliver(requestId, collected, callback)
+                null
             }
-        }
-    }
-
-    fun close() {
-        for (session in sessions.values) {
+            if (session == null) {
+                if (pending.decrementAndGet() == 0) deliver()
+                continue
+            }
+            sessions.add(session)
             try {
-                session?.close()
+                session.getSentenceSuggestions(arrayOf(TextInfo(word)), SUGGESTIONS_LIMIT)
             } catch (e: Exception) {
-                // Session bereits getrennt
+                try {
+                    session.close()
+                } catch (ignored: Exception) {
+                    // Session bereits getrennt
+                }
+                if (pending.decrementAndGet() == 0) deliver()
             }
         }
-        sessions.clear()
     }
 
-    private fun deliver(requestId: Int, collected: List<String>, callback: (List<String>) -> Unit) {
-        mainHandler.post {
-            if (requestId == requestCounter) callback(collected.distinct())
-        }
+    companion object {
+        private const val SUGGESTIONS_LIMIT = 8
     }
 }

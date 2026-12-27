@@ -1,5 +1,6 @@
 package com.lohmse.tatatasta
 
+import android.content.ClipDescription
 import android.graphics.Color
 import android.inputmethodservice.InputMethodService
 import android.inputmethodservice.Keyboard
@@ -43,11 +44,6 @@ class TatatastaKeyboardService : InputMethodService(), KeyboardView.OnKeyboardAc
         wordStore = WordStore(this)
         spellCheckHelper = SpellCheckHelper(this)
         contextPredictor = TfliteContextPredictor(this, NGramPredictor(wordStore))
-    }
-
-    override fun onDestroy() {
-        spellCheckHelper.close()
-        super.onDestroy()
     }
 
     override fun onCreateInputView(): View {
@@ -297,7 +293,7 @@ class TatatastaKeyboardService : InputMethodService(), KeyboardView.OnKeyboardAc
             val uri = Uri.parse("content://$GIF_AUTHORITY/${item.name}")
             try {
                 val handled = inputConnection.commitContent(
-                    InputContentInfo(uri, null, null),
+                    InputContentInfo(uri, GIF_CLIP_DESCRIPTION, null),
                     InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,
                     null
                 )
@@ -317,7 +313,7 @@ class TatatastaKeyboardService : InputMethodService(), KeyboardView.OnKeyboardAc
                     mainHandler.post {
                         try {
                             val handled = inputConnection.commitContent(
-                                InputContentInfo(uri, null, null),
+                                InputContentInfo(uri, GIF_CLIP_DESCRIPTION, null),
                                 InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,
                                 null
                             )
@@ -334,6 +330,7 @@ class TatatastaKeyboardService : InputMethodService(), KeyboardView.OnKeyboardAc
     }
 
     companion object {
+        private val GIF_CLIP_DESCRIPTION = ClipDescription("gif", arrayOf("image/gif"))
         private const val GIF_KEY_CODE = -10
         private const val GIF_AUTHORITY = "com.lohmse.tatatasta.gifprovider"
         private const val SETTINGS_PREFS = "settings"
